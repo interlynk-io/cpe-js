@@ -5,7 +5,7 @@
 
 import { ANY, NA, type AttributeValue, type WFN } from './types.js'
 import { createWFN } from './wfn.js'
-import { isLogical } from './utils.js'
+import { formattedComponents } from './syntax.js'
 
 // Attribute order in formatted string binding
 const FS_ATTR_ORDER = [
@@ -92,6 +92,8 @@ function processQuotedChars(s: string): string {
  */
 export interface UnbindOptions {
   preserveCase?: boolean
+  /** Allow missing trailing formatted-string fields; supplied fields remain strict. */
+  lenient?: boolean
 }
 
 /**
@@ -100,28 +102,9 @@ export interface UnbindOptions {
  */
 export function unbindFormattedString(fs: string, opts: UnbindOptions = {}): WFN {
   const preserveCase = opts.preserveCase !== false
-  const lower = fs.toLowerCase()
-  if (!lower.startsWith('cpe:2.3:')) {
-    throw new Error(`Invalid formatted string: must start with "cpe:2.3:"`)
-  }
-
-  // Reject null bytes and control characters (except printable ASCII)
-  if (/[\x00-\x1f\x7f]/.test(fs)) {
-    throw new Error('Invalid formatted string: contains control characters')
-  }
-
-  // Split off the "cpe:2.3:" prefix, then split remaining by ":"
-  // CPE 2.3 spec requires exactly 11 components, but real-world CPEs are
-  // often truncated. Pad missing trailing fields with "*" (ANY).
-  const body = preserveCase ? fs.substring(8) : lower.substring(8)
-  const components = splitFormattedString(body)
-  if (components.length < 1 || components.length > 11) {
-    throw new Error(
-      `Invalid formatted string: expected 1-11 components after "cpe:2.3:", got ${components.length}`
-    )
-  }
-  while (components.length < 11) {
-    components.push('*')
+  const components = formattedComponents(fs, opts.lenient === true)
+  if (!preserveCase) {
+    for (let i = 0; i < components.length; i++) components[i] = components[i].toLowerCase()
   }
 
   const wfn = createWFN()
@@ -134,30 +117,6 @@ export function unbindFormattedString(fs: string, opts: UnbindOptions = {}): WFN
     ;(wfn as unknown as Record<string, AttributeValue>)[attrs[i]] = value
   }
   return wfn
-}
-
-/**
- * Split the component portion of a formatted string by unescaped colons.
- */
-function splitFormattedString(s: string): string[] {
-  const result: string[] = []
-  let current = ''
-  let i = 0
-  while (i < s.length) {
-    if (s[i] === '\\' && i + 1 < s.length) {
-      current += s[i] + s[i + 1]
-      i += 2
-    } else if (s[i] === ':') {
-      result.push(current)
-      current = ''
-      i++
-    } else {
-      current += s[i]
-      i++
-    }
-  }
-  result.push(current)
-  return result
 }
 
 /**

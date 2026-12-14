@@ -4,6 +4,7 @@
 
 import { ANY, NA, ATTRIBUTES, type Attribute, type ValidationError, type WFN } from './types.js'
 import { isLogical, isString, containsWildcards } from './utils.js'
+import { formattedComponents } from './syntax.js'
 
 /**
  * ABNF regex for a WFN attribute-value string (Figure 5-1).
@@ -107,24 +108,12 @@ export function validateAsDict(wfn: WFN): ValidationError[] {
   return errors
 }
 
-/**
- * Quick validation of a CPE 2.3 formatted string without full parsing.
- * Uses the official ABNF regex from NISTIR 7695 Figure 6-3.
- */
+/** Validate the formatted-string grammar without creating a WFN. */
 export function validateString(s: string): ValidationError[] {
-  const errors: ValidationError[] = []
-
-  // Basic format check
-  const cpeRegex =
-    /^cpe:2\.3:[aho*\-](:(((\?*|\*?)([a-zA-Z0-9\-._]|(\\[\\*?!"#$%&'()+,/:;<=>@[\]^`{|}~]))+(\?*|\*?))|[*\-])){5}(:(([a-zA-Z]{2,3}(-([a-zA-Z]{2}|[0-9]{3}))?)|[*\-]))(:((\?*|\*?)([a-zA-Z0-9\-._]|(\\[\\*?!"#$%&'()+,/:;<=>@[\]^`{|}~]))+(\?*|\*?)|[*\-])){4}$/
-
-  if (!cpeRegex.test(s)) {
-    errors.push({
-      attribute: 'format',
-      value: s,
-      message: 'Invalid CPE 2.3 formatted string',
-    })
+  try {
+    formattedComponents(s)
+    return []
+  } catch {
+    return [{ attribute: 'format', value: s, message: 'Invalid CPE 2.3 formatted string' }]
   }
-
-  return errors
 }

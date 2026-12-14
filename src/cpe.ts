@@ -20,14 +20,14 @@ export type ParseOptions = UnbindOptions
  * (see compareAttribute in match.ts).
  */
 export function parse(s: string, opts: ParseOptions = {}): WFN {
-  const trimmed = s.trim()
-  if (trimmed.startsWith('cpe:2.3:')) {
-    return unbindFormattedString(trimmed, opts)
+  const prefix = s.slice(0, 8).toLowerCase()
+  if (prefix.startsWith('cpe:2.3:')) {
+    return unbindFormattedString(s, opts)
   }
-  if (trimmed.startsWith('cpe:/')) {
-    return unbindURI(trimmed, opts)
+  if (prefix.startsWith('cpe:/')) {
+    return unbindURI(s, opts)
   }
-  throw new Error(`Unrecognized CPE format: "${trimmed}"`)
+  throw new Error(`Unrecognized CPE format: "${s}"`)
 }
 
 /**
