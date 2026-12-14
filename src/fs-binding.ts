@@ -6,6 +6,7 @@
 import { ANY, NA, type AttributeValue, type WFN } from './types.js'
 import { createWFN } from './wfn.js'
 import { formattedComponents } from './syntax.js'
+import { assertValidWFN } from './validate.js'
 
 // Attribute order in formatted string binding
 const FS_ATTR_ORDER = [
@@ -27,12 +28,15 @@ const FS_ATTR_ORDER = [
  * Per NISTIR 7695 Section 6.2.2.
  */
 export function bindToFormattedString(wfn: WFN): string {
+  assertValidWFN(wfn)
   let fs = 'cpe:2.3:'
   for (let i = 0; i < FS_ATTR_ORDER.length; i++) {
     const attr = FS_ATTR_ORDER[i]
     fs += bindValueForFS(wfn[attr])
     if (i < FS_ATTR_ORDER.length - 1) fs += ':'
   }
+  // Some valid WFNs (e.g. extended language tags) cannot use Figure 6-3.
+  formattedComponents(fs)
   return fs
 }
 

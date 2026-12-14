@@ -34,6 +34,8 @@ describe('WFN attribute-value grammar', () => {
   })
   it.each(['en', String.raw`en\-US`, String.raw`es\-419`, String.raw`zh\-Hant`,
     String.raw`de\-CH\-1996`, String.raw`en\-US\-x\-test`,
+    String.raw`x\-private`, String.raw`i\-klingon`, String.raw`sgn\-BE\-FR`,
+    String.raw`zh\-cmn\-Hans\-CN`, String.raw`en\-US\-u\-ca\-gregory`,
   ])('accepts RFC 5646 language %s in the WFN (§5.3.3.10)', (language) => {
     // Figure 6-3 restricts formatted-string languages more narrowly.
     expect(validate(fixtureWFN({ language }))).toEqual([])
@@ -45,6 +47,12 @@ describe('WFN attribute-value grammar', () => {
       ]))
     },
   )
+  it.each(['en-u', 'en-x', 'en-a-foo-a-bar', 'sl-rozaj-rozaj', 'x', 'en--US',
+    'en-abcdefghi', 'en-US-GB',
+  ])('rejects malformed or repeated subtags: %s', (tag) => {
+    expect(validate(fixtureWFN({ language: tag.replace(/-/g, String.raw`\-`) })))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ attribute: 'language' })]))
+  })
   it('reports every invalid attribute, not just the first', () => {
     const errors = validate(fixtureWFN({ part: 'x', vendor: '', product: 'a*b' }))
     expect(errors.map(({ attribute }) => attribute)).toEqual(['part', 'vendor', 'product'])
@@ -52,6 +60,14 @@ describe('WFN attribute-value grammar', () => {
 })
 
 describe('encoders reject invalid WFN input instead of corrupting it', () => {
+  it('rejects WFNs not representable in Figure 6-3 while allowing their URI binding', () => {
+    for (const values of [{ product: '?' }, { language: String.raw`zh\-Hant` }]) {
+      const wfn = fixtureWFN(values)
+      expect(validate(wfn)).toEqual([])
+      expect(() => encode(wfn)).toThrow()
+      expect(() => encodeURI(wfn)).not.toThrow()
+    }
+  })
   // Public API safety contract: a successful encoding must not silently drop
   // invalid characters or emit a malformed name. Valid WFNs remain unchanged.
   it.each(Object.entries({ encode, encodeURI }))('%s rejects invalid WFNs', (_name, write) => {

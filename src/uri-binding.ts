@@ -7,6 +7,7 @@
 import { ANY, NA, type AttributeValue, type WFN } from './types.js'
 import { createWFN } from './wfn.js'
 import { isAlphaNum } from './utils.js'
+import { assertValidWFN } from './validate.js'
 import { type UnbindOptions } from './fs-binding.js'
 
 /**
@@ -35,6 +36,7 @@ PCT_ENCODE_MAP['.'] = '.'
  * Per NISTIR 7695 Section 6.1.2.
  */
 export function bindToURI(wfn: WFN): string {
+  assertValidWFN(wfn)
   let uri = 'cpe:/'
   const attrs = ['part', 'vendor', 'product', 'version', 'update', 'edition', 'language'] as const
 

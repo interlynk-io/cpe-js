@@ -4,19 +4,8 @@
 
 import { ANY, NA, ATTRIBUTES, type Attribute, type ValidationError, type WFN } from './types.js'
 import { isLogical, isString, containsWildcards } from './utils.js'
-import { formattedComponents } from './syntax.js'
-
-/**
- * ABNF regex for a WFN attribute-value string (Figure 5-1).
- * Matches the internal WFN form with backslash-quoted non-alphanumerics.
- */
-const AV_STRING_RE =
-  /^(?:(?:\?+|\*)?(?:[A-Za-z0-9_]|\\[^\x00-\x1f])+(?:\?+|\*)?|\?+|\*)$/
-
-/**
- * Language tag regex per RFC 5646 (simplified: 2-3 letter language, optional region).
- */
-const LANGUAGE_RE = /^[a-zA-Z]{2,3}(-([a-zA-Z]{2}|[0-9]{3}))?$/
+import { formattedComponents, isValueString } from './syntax.js'
+import { isLanguageTag } from './language.js'
 
 /**
  * Validate a WFN is well-formed per NISTIR 7695 Section 5.
@@ -28,6 +17,11 @@ export function validate(wfn: WFN): ValidationError[] {
   for (const attr of ATTRIBUTES) {
     const v = wfn[attr]
     if (isLogical(v)) continue
+
+    if (typeof v !== 'string') {
+      errors.push({ attribute: attr, value: String(v), message: 'Expected a string or logical value' })
+      continue
+    }
 
     // Part must be "a", "o", or "h"
     if (attr === 'part') {
@@ -44,27 +38,37 @@ export function validate(wfn: WFN): ValidationError[] {
     // Language has special validation (unescape WFN backslash-quoting first)
     if (attr === 'language') {
       const unescaped = v.replace(/\\(.)/g, '$1')
-      if (!LANGUAGE_RE.test(unescaped)) {
+      if (!isValueString(v, 'wfn') || !isLanguageTag(unescaped)) {
         errors.push({
           attribute: attr,
           value: v,
-          message: 'Language must be a valid RFC 5646 language tag',
+          message: 'Language must have valid WFN quoting and RFC 5646 syntax',
         })
       }
       continue
     }
 
     // All other string attributes must match the avstring ABNF
-    if (!AV_STRING_RE.test(v)) {
+    if (!isValueString(v, 'wfn')) {
       errors.push({
         attribute: attr,
         value: v,
-        message: `Invalid attribute-value string`,
+        message: 'Invalid attribute-value string',
       })
     }
   }
 
   return errors
+}
+
+/** Binding entry points must reject malformed WFN values before encoding. */
+export function assertValidWFN(wfn: WFN): void {
+  const error = validate(wfn)[0]
+  if (!error) return
+  let trailing = 0
+  for (let i = error.value.length - 1; i >= 0 && error.value[i] === '\\'; i--) trailing++
+  const reason = trailing % 2 ? 'trailing backslash' : error.message
+  throw new Error(`Invalid WFN ${error.attribute}: ${reason}`)
 }
 
 /**
