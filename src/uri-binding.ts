@@ -7,6 +7,8 @@
 import { ANY, NA, type AttributeValue, type WFN } from './types.js'
 import { createWFN } from './wfn.js'
 import { isAlphaNum } from './utils.js'
+import { assertValidWFN } from './validate.js'
+import { isValueString } from './syntax.js'
 import { type UnbindOptions } from './fs-binding.js'
 
 /**
@@ -35,6 +37,7 @@ PCT_ENCODE_MAP['.'] = '.'
  * Per NISTIR 7695 Section 6.1.2.
  */
 export function bindToURI(wfn: WFN): string {
+  assertValidWFN(wfn)
   let uri = 'cpe:/'
   const attrs = ['part', 'vendor', 'product', 'version', 'update', 'edition', 'language'] as const
 
@@ -129,9 +132,6 @@ export function unbindURI(uri: string, opts: UnbindOptions = {}): WFN {
   const result = createWFN()
   // Split URI into components (the part after "cpe:/")
   const body = uri.substring(5)
-  if (body === '') {
-    throw new Error('Invalid URI: empty body after "cpe:/"')
-  }
   const components = body.split(':')
 
   if (components.length > 7) {
@@ -164,6 +164,7 @@ export function unbindURI(uri: string, opts: UnbindOptions = {}): WFN {
   // Component 7: language
   result.language = decodeURIComponent_CPE(components[6] || '', preserveCase)
 
+  assertValidWFN(result)
   return result
 }
 
@@ -177,7 +178,6 @@ function decodeURIComponent_CPE(s: string, preserveCase: boolean): AttributeValu
   if (!preserveCase) s = s.toLowerCase()
   let result = ''
   let idx = 0
-  let embedded = false
 
   while (idx < s.length) {
     const c = s[idx]
@@ -186,14 +186,13 @@ function decodeURIComponent_CPE(s: string, preserveCase: boolean): AttributeValu
     if (c === '.' || c === '-' || c === '~') {
       result += '\\' + c
       idx++
-      embedded = true
       continue
     }
 
     if (c !== '%') {
+      if (!isAlphaNum(c)) throw new Error(`Invalid unencoded URI character: ${c}`)
       result += c
       idx++
-      embedded = true
       continue
     }
 
@@ -217,12 +216,14 @@ function decodeURIComponent_CPE(s: string, preserveCase: boolean): AttributeValu
     if (decoded) {
       result += decoded
       idx += 3
-      embedded = true
     } else {
       throw new Error(`Invalid percent-encoded form: ${form}`)
     }
   }
 
+  if (!isValueString(result, 'wfn')) {
+    throw new Error('Invalid URI attribute: invalid value or wildcard placement')
+  }
   return result
 }
 
@@ -233,7 +234,9 @@ function unpack(s: string, wfn: WFN, preserveCase: boolean): void {
   // Format: ~ed~sw_ed~t_sw~t_hw~oth
   // Skip leading ~
   const parts = s.substring(1).split('~')
-  while (parts.length < 5) parts.push('')
+  if (parts.length !== 5) {
+    throw new Error('Invalid packed edition: expected exactly five values')
+  }
 
   wfn.edition = decodeURIComponent_CPE(parts[0], preserveCase)
   wfn.swEdition = decodeURIComponent_CPE(parts[1], preserveCase)

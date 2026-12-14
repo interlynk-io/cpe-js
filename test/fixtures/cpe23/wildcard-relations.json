@@ -1,0 +1,202 @@
+[
+  {
+    "source": "foo*",
+    "target": "foo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "foo*",
+    "target": "foobar",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "foo*",
+    "target": "afoo",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "*foo",
+    "target": "foo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "*foo",
+    "target": "barfoo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "*foo",
+    "target": "foobar",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "*foo*",
+    "target": "afoob",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "*foo",
+    "target": "foofoo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?foo",
+    "target": "foo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?foo",
+    "target": "afoo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?foo",
+    "target": "abfoo",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "foo?",
+    "target": "foo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "foo?",
+    "target": "fooa",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "foo?",
+    "target": "fooab",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "??foo",
+    "target": "foo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "??foo",
+    "target": "abfoo",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "??foo",
+    "target": "abcfoo",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "foo??",
+    "target": "fooab",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "foo??",
+    "target": "fooabc",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "*foo??",
+    "target": "barfooab",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?foo*",
+    "target": "afoobar",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?",
+    "target": "a",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?",
+    "target": "ab",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "??",
+    "target": "a",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "??",
+    "target": "ab",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "??",
+    "target": "abc",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "a?",
+    "target": "a\\!",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?a",
+    "target": "\\!a",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "foo\\*",
+    "target": "foo",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "foo\\*",
+    "target": "foo\\*",
+    "relation": "EQUAL"
+  },
+  {
+    "source": "foo\\?",
+    "target": "fooa",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "foo\\?*",
+    "target": "foo\\?bar",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "foo*",
+    "target": "foo\\*",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "foo",
+    "target": "foo*",
+    "relation": "UNDEFINED"
+  },
+  {
+    "source": "a\\!??",
+    "target": "a\\!abc",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "a\\!??",
+    "target": "a\\!ab",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "path\\\\?",
+    "target": "path\\\\ab",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "path\\\\?",
+    "target": "path\\\\a",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?",
+    "target": "\\!",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "??",
+    "target": "\\!\\?",
+    "relation": "SUPERSET"
+  }
+]

@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { parse, encode, encodeURI, fromParts, val, ANY, NA, createWFN } from '../src/index.js'
 
+const lenient = { lenient: true, preserveCase: true }
+
 describe('parse formatted string', () => {
   it('parses a basic CPE 2.3 string', () => {
     const wfn = parse('cpe:2.3:a:microsoft:internet_explorer:8.0.6001:beta:*:*:*:*:*:*')
@@ -59,8 +61,8 @@ describe('parse formatted string', () => {
     expect(encode(parse(original))).toBe(original)
   })
 
-  it('pads missing trailing fields with ANY', () => {
-    const wfn = parse('cpe:2.3:a:lua:lua')
+  it('explicitly opts into padding missing trailing fields with ANY', () => {
+    const wfn = parse('cpe:2.3:a:lua:lua', lenient)
     expect(wfn.part).toBe('a')
     expect(wfn.vendor).toBe('lua')
     expect(wfn.product).toBe('lua')
@@ -75,7 +77,7 @@ describe('parse formatted string', () => {
   })
 
   it('pads partial CPE with version and update', () => {
-    const wfn = parse('cpe:2.3:a:xmlsoft:libxml2:2.9.2:-')
+    const wfn = parse('cpe:2.3:a:xmlsoft:libxml2:2.9.2:-', lenient)
     expect(wfn.part).toBe('a')
     expect(wfn.vendor).toBe('xmlsoft')
     expect(wfn.product).toBe('libxml2')
@@ -85,7 +87,7 @@ describe('parse formatted string', () => {
   })
 
   it('round-trips partial CPE to full form', () => {
-    const wfn = parse('cpe:2.3:a:vendor:product')
+    const wfn = parse('cpe:2.3:a:vendor:product', lenient)
     expect(encode(wfn)).toBe('cpe:2.3:a:vendor:product:*:*:*:*:*:*:*:*')
   })
 

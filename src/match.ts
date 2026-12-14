@@ -5,7 +5,7 @@
  */
 
 import { ANY, NA, ATTRIBUTES, type Attribute, type AttributeValue, type WFN, Relation } from './types.js'
-import { isString, containsWildcards, countEscapeCharacters, isEvenWildcards } from './utils.js'
+import { isString, containsWildcards, isEvenWildcards } from './utils.js'
 
 /**
  * Compare each attribute of source WFN to target WFN.
@@ -149,44 +149,28 @@ function compareStrings(source: string, target: string): Relation {
   }
 
   // Handle trailing wildcards
-  if (source[end - 1] === '*' && isEvenWildcards(source, end - 1)) {
+  if (end > start && source[end - 1] === '*' && isEvenWildcards(source, end - 1)) {
     end = end - 1
     ends = -1
   } else {
-    while (end > 0 && source[end - 1] === '?' && isEvenWildcards(source, end - 1)) {
+    while (end > start && source[end - 1] === '?' && isEvenWildcards(source, end - 1)) {
       end--
       ends++
     }
   }
 
-  source = source.substring(start, end)
+  // Count literal characters, not WFN quoting backslashes. An escaped '?'
+  // or '*' in the body stays literal; only the edges above are wildcards.
+  const literal = source.slice(start, end).replace(/\\(.)/g, '$1')
+  const text = target.replace(/\\(.)/g, '$1')
+  const lastStart = text.length - literal.length
+  if (lastStart < 0) return Relation.DISJOINT
 
-  let index = -1
-  let leftover = target.length
-
-  while (leftover > 0) {
-    index = target.indexOf(source, index + 1)
-    if (index === -1) break
-
-    const escapes = countEscapeCharacters(target, 0, index)
-
-    if (
-      index > 0 &&
-      begins !== -1 &&
-      begins < index - escapes
-    ) {
-      break
-    }
-
-    const trailingEscapes = countEscapeCharacters(target, index + 1, target.length)
-    leftover = target.length - index - trailingEscapes - source.length
-
-    if (leftover > 0 && ends !== -1 && leftover > ends) {
-      continue
-    }
-
-    return Relation.SUPERSET
-  }
-
-  return Relation.DISJOINT
+  // A match must leave at most `begins` / `ends` characters on either side.
+  // '*' removes the corresponding bound; each '?' allows zero or one.
+  const earliest = ends === -1 ? 0 : Math.max(0, lastStart - ends)
+  const latest = begins === -1 ? lastStart : Math.min(begins, lastStart)
+  if (earliest > latest) return Relation.DISJOINT
+  const index = text.indexOf(literal, earliest)
+  return index !== -1 && index <= latest ? Relation.SUPERSET : Relation.DISJOINT
 }

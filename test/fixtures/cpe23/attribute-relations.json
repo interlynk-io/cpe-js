@@ -1,0 +1,110 @@
+[
+  {
+    "row": "1",
+    "source": "ANY",
+    "target": "ANY",
+    "relation": "EQUAL"
+  },
+  {
+    "row": "2",
+    "source": "ANY",
+    "target": "NA",
+    "relation": "SUPERSET"
+  },
+  {
+    "row": "3",
+    "source": "ANY",
+    "target": "foo",
+    "relation": "SUPERSET"
+  },
+  {
+    "row": "4",
+    "source": "ANY",
+    "target": "foo*",
+    "relation": "UNDEFINED"
+  },
+  {
+    "row": "5",
+    "source": "NA",
+    "target": "ANY",
+    "relation": "SUBSET"
+  },
+  {
+    "row": "6",
+    "source": "NA",
+    "target": "NA",
+    "relation": "EQUAL"
+  },
+  {
+    "row": "7",
+    "source": "NA",
+    "target": "foo",
+    "relation": "DISJOINT"
+  },
+  {
+    "row": "8",
+    "source": "NA",
+    "target": "foo*",
+    "relation": "UNDEFINED"
+  },
+  {
+    "row": "9",
+    "source": "foo",
+    "target": "foo",
+    "relation": "EQUAL"
+  },
+  {
+    "row": "10",
+    "source": "foo",
+    "target": "bar",
+    "relation": "DISJOINT"
+  },
+  {
+    "row": "11",
+    "source": "foo",
+    "target": "foo*",
+    "relation": "UNDEFINED"
+  },
+  {
+    "row": "12",
+    "source": "foo",
+    "target": "NA",
+    "relation": "DISJOINT"
+  },
+  {
+    "row": "13",
+    "source": "foo",
+    "target": "ANY",
+    "relation": "SUBSET"
+  },
+  {
+    "row": "14-match",
+    "source": "foo*",
+    "target": "foobar",
+    "relation": "SUPERSET"
+  },
+  {
+    "row": "14-miss",
+    "source": "foo*",
+    "target": "bar",
+    "relation": "DISJOINT"
+  },
+  {
+    "row": "15",
+    "source": "foo*",
+    "target": "ANY",
+    "relation": "SUBSET"
+  },
+  {
+    "row": "16",
+    "source": "foo*",
+    "target": "NA",
+    "relation": "DISJOINT"
+  },
+  {
+    "row": "17",
+    "source": "foo*",
+    "target": "foo*",
+    "relation": "UNDEFINED"
+  }
+]

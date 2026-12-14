@@ -273,19 +273,21 @@ describe('SEC-09: Degenerate inputs', () => {
     expect(() => parse('   ')).toThrow()
   })
 
-  it('parse: just the FS prefix is lenient but URI prefix still throws', () => {
-    // "cpe:2.3:" splits to 1 component (empty string) — lenient padding allows it
-    expect(() => parse('cpe:2.3:')).not.toThrow()
-    // URI binding still rejects empty body
-    expect(() => parse('cpe:/')).toThrow()
+  it('parse: a bare formatted-string prefix is invalid', () => {
+    expect(() => parse('cpe:2.3:')).toThrow()
   })
 
-  it('parse: partial components are padded with ANY', () => {
-    const wfn1 = parse('cpe:2.3:a:vendor')
+  it('parse: a bare URI prefix represents all ANY values', () => {
+    expect(parse('cpe:/')).toEqual(createWFN())
+  })
+
+  it('parse: partial components require explicit leniency', () => {
+    const options = { lenient: true, preserveCase: true }
+    const wfn1 = parse('cpe:2.3:a:vendor', options)
     expect(wfn1.vendor).toBe('vendor')
     expect(wfn1.product).toBe(ANY)
 
-    const wfn2 = parse('cpe:2.3:a:vendor:product')
+    const wfn2 = parse('cpe:2.3:a:vendor:product', options)
     expect(wfn2.product).toBe('product')
     expect(wfn2.version).toBe(ANY)
   })

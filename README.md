@@ -1,6 +1,6 @@
 # @interlynk-io/cpe-js
 
-A spec-compliant [Common Platform Enumeration (CPE)](https://nvd.nist.gov/products/cpe) parser, encoder, validator, and matcher for JavaScript/TypeScript.
+A [Common Platform Enumeration (CPE)](https://nvd.nist.gov/products/cpe) parser, encoder, validator, and matcher for JavaScript/TypeScript, implementing CPE 2.3 naming and matching rules. See the [conformance coverage and limitations](test/conformance/README.md).
 
 ## Features
 
@@ -41,7 +41,7 @@ console.log(encode(wfn));
 
 // Check if one CPE is a superset of another
 const query = parse('cpe:2.3:a:microsoft:internet_explorer:8.*:*:*:*:*:*:*:*');
-const target = parse('cpe:2.3:a:microsoft:internet_explorer:8.0.6001:-:-:en\\-us:*:*:*:*');
+const target = parse('cpe:2.3:a:microsoft:internet_explorer:8.0.6001:-:-:en-us:*:*:*:*');
 console.log(isSuperset(query, target)); // true
 ```
 
@@ -155,12 +155,12 @@ console.log(encodeURI(wfn2));
 
 | Function | Description |
 | -------- | ----------- |
-| `parse(s: string, opts?: ParseOptions): WFN` | Parse a CPE string (auto-detects 2.3 formatted string vs 2.2 URI). Throws on invalid input. Preserves case by default; pass `{ preserveCase: false }` to lowercase all attribute values. |
+| `parse(s: string, opts?: ParseOptions): WFN` | Parse a CPE string (auto-detects 2.3 formatted string vs 2.2 URI). Throws on invalid input; requires all 11 formatted-string fields unless `{ lenient: true }` is supplied. Preserves case by default; pass `{ preserveCase: false }` to lowercase all attribute values. |
 | `encode(wfn: WFN): string` | Encode a WFN as a CPE 2.3 formatted string. |
 | `encodeURI(wfn: WFN): string` | Encode a WFN as a CPE 2.2 URI. |
 | `fromParts(part, vendor, product): WFN` | Create a WFN from the three core fields. All others default to ANY. |
 | `val(s: string): AttributeValue` | Convert `"*"` to ANY, `"-"` to NA, or return the string. |
-| `mustParse(s: string): WFN` | Alias for `parse()`. Use for known-good constants. |
+| `mustParse(s: string, opts?: ParseOptions): WFN` | Alias for `parse()`. Use for known-good constants. |
 
 ### WFN Operations
 
@@ -244,6 +244,8 @@ Implements the following NIST specifications:
 - **WFN is the canonical form** — all operations (validate, match, compare) work on WFNs. Bound forms are just serialization.
 - **Immutable `setAttribute()`** — returns a new WFN copy, aligning with React/functional patterns.
 - **`parse()` auto-detects format** — no need for callers to pre-classify CPE strings.
+- **Language validation** — WFN language tags are checked for RFC 5646 syntax and duplicate subtags, without an IANA registry lookup. Formatted strings use the narrower language/region grammar from Figure 6-3. Encoders reject invalid WFNs and formatted-string values that cannot be represented in that binding.
+- **Parsing is strict by default** — formatted strings require all 11 non-empty fields. Whitespace is not trimmed. To accept truncated SBOM names, use `parse(input, { lenient: true })`; only missing trailing fields are filled with `ANY`. Supplied fields still require valid syntax.
 - **Structured validation errors** — `ValidationError[]` with per-attribute details maps directly to UI form validation patterns.
 - **Case is preserved on parse** — `parse()` keeps the original case of vendor, product, version, and other free-form attributes so identifier data is not silently altered when round-tripping through your application or storage. The `part` attribute is always normalized to lowercase since the spec defines it as the enum `'a' | 'o' | 'h'`. Matching remains case-insensitive (NISTIR 7696 §7.3) — `compareAttribute` lowercases values at compare time. Pass `parse(s, { preserveCase: false })` for the legacy normalize-everything behavior.
 
