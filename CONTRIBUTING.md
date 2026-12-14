@@ -2,6 +2,13 @@
 
 Thanks for contributing! Please open an issue to discuss larger changes before sending a PR.
 
+## Development
+
+The development tools require Node.js 22.18+, 24.11+, or 26+.
+Run `npm ci`, then `npm test`, `npm run lint`, and `npm run build`.
+TypeScript stays on version 6 because tsup's declaration generation requires
+the compiler API removed in TypeScript 7.
+
 ## Commit and PR conventions
 
 PRs are squash-merged: the **PR title becomes the commit subject on `main`** and the PR
