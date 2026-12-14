@@ -12,6 +12,8 @@ export type ParseOptions = UnbindOptions
 
 /**
  * Parse a CPE string (auto-detects formatted string vs URI).
+ * Formatted strings require all eleven attributes unless `lenient` is true.
+ * Supplied attributes are always validated; whitespace is never trimmed.
  *
  * By default, attribute values keep their original case. The `part`
  * attribute is always normalized to lowercase since it is enum-valued

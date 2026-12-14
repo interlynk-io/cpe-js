@@ -1,8 +1,7 @@
 # CPE 2.3 conformance tests
 
-These tests specify the intended behavior before implementation changes. Failing
-tests are deliberate regression targets, not skipped tests or `it.fails` cases.
-They are part of the normal `npm test` run.
+These tests were written before the implementation changes and now pass as part
+of the normal `npm test` run. No cases are skipped or marked `it.fails`.
 
 ## Sources and scope
 
@@ -21,9 +20,9 @@ Dictionary acceptance rules (NISTIR 7697), display helpers, numeric version
 ordering, and Ruby API compatibility are outside this suite. Existing display,
 dictionary, and security tests remain in their original files.
 
-## Independent implementation work
+## Implemented behavior
 
-| Test file | Intended change |
+| Test file | Behavior |
 | --- | --- |
 | `formatted-string.test.ts` | Strict default parsing and binding syntax; explicit lenient extension |
 | `wfn-validation.test.ts` | WFN grammar, language validation, and safe encoder input handling |
@@ -44,6 +43,10 @@ dictionary, and security tests remain in their original files.
   algorithms themselves assume well-formed input.
 - A WFN language can use RFC 5646 tags beyond language/region. Figure 6-3's
   formatted-string language grammar is narrower; these are tested separately.
+  Language validation checks syntax, grandfathered tags and duplicate subtags;
+  it does not verify registration against the IANA Language Subtag Registry.
+  A valid WFN that cannot fit Figure 6-3 is rejected by the formatted-string
+  encoder rather than emitted as an invalid formatted string.
 - `compare` uses `UNDEFINED` when no Table 6-4 relation applies. This is our API
   result for mixed subset/superset attributes, not an extra NIST set relation.
 - The URI tests follow the unbinding examples for prohibited percent encodings
@@ -51,6 +54,15 @@ dictionary, and security tests remain in their original files.
   have a compatibility tension. Do not infer that every hex pair can be decoded
   into a valid WFN or that rejecting every unlisted pair establishes full legacy
   URI compatibility; that requires a separately documented policy.
+
+## Compatibility changes
+
+Formatted strings must have eleven non-empty attributes by default. Use
+`parse(input, { lenient: true })` only when accepting truncated producer output;
+it fills missing trailing fields with `ANY`. Neither mode repairs malformed
+supplied fields. Callers that previously relied on automatic whitespace trimming
+must trim explicitly before parsing. Invalid WFN values now cause encoding to
+throw. Case preservation remains enabled by default.
 
 ## Reusable fixture format
 

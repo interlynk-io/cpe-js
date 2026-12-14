@@ -1,6 +1,6 @@
 # @interlynk-io/cpe-js
 
-A spec-compliant [Common Platform Enumeration (CPE)](https://nvd.nist.gov/products/cpe) parser, encoder, validator, and matcher for JavaScript/TypeScript.
+A [Common Platform Enumeration (CPE)](https://nvd.nist.gov/products/cpe) parser, encoder, validator, and matcher for JavaScript/TypeScript, implementing CPE 2.3 naming and matching rules. See the [conformance coverage and limitations](test/conformance/README.md).
 
 ## Features
 
@@ -160,7 +160,7 @@ console.log(encodeURI(wfn2));
 | `encodeURI(wfn: WFN): string` | Encode a WFN as a CPE 2.2 URI. |
 | `fromParts(part, vendor, product): WFN` | Create a WFN from the three core fields. All others default to ANY. |
 | `val(s: string): AttributeValue` | Convert `"*"` to ANY, `"-"` to NA, or return the string. |
-| `mustParse(s: string): WFN` | Alias for `parse()`. Use for known-good constants. |
+| `mustParse(s: string, opts?: ParseOptions): WFN` | Alias for `parse()`. Use for known-good constants. |
 
 ### WFN Operations
 
