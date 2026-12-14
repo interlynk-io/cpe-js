@@ -277,8 +277,8 @@ describe('SEC-09: Degenerate inputs', () => {
     expect(() => parse('cpe:2.3:')).toThrow()
   })
 
-  it('parse: a bare URI prefix is rejected', () => {
-    expect(() => parse('cpe:/')).toThrow()
+  it('parse: a bare URI prefix represents all ANY values', () => {
+    expect(parse('cpe:/')).toEqual(createWFN())
   })
 
   it('parse: partial components require explicit leniency', () => {
