@@ -71,7 +71,7 @@ describe('name comparison (Table 6-4)', () => {
     // Source: any version 8.* of IE
     const source = parse('cpe:2.3:a:microsoft:internet_explorer:8.*:*:*:*:*:*:*:*')
     // Target: specific version 8.0.6001
-    const target = parse('cpe:2.3:a:microsoft:internet_explorer:8.0.6001:-:-:en\\-us:*:*:*:*')
+    const target = parse('cpe:2.3:a:microsoft:internet_explorer:8.0.6001:-:-:en-us:*:*:*:*')
     expect(isSuperset(source, target)).toBe(true)
   })
 })
