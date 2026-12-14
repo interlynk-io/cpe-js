@@ -168,5 +168,35 @@
     "source": "foo",
     "target": "foo*",
     "relation": "UNDEFINED"
+  },
+  {
+    "source": "a\\!??",
+    "target": "a\\!abc",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "a\\!??",
+    "target": "a\\!ab",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "path\\\\?",
+    "target": "path\\\\ab",
+    "relation": "DISJOINT"
+  },
+  {
+    "source": "path\\\\?",
+    "target": "path\\\\a",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "?",
+    "target": "\\!",
+    "relation": "SUPERSET"
+  },
+  {
+    "source": "??",
+    "target": "\\!\\?",
+    "relation": "SUPERSET"
   }
 ]
